@@ -1,0 +1,36 @@
+# Databricks Asset Bundle do Lakehouse Sísmico
+# Docs: https://docs.databricks.com/dev-tools/bundles/
+bundle:
+  name: lakehouse_sismico
+
+include:
+  - resources/*.yml
+
+variables:
+  ano:
+    description: Ano pedido às APIs (parâmetro do Job, vale para todas as tasks)
+    default: "2025"
+  extrair:
+    description: "sim = chama as APIs; nao = só recarrega o que já está na landing"
+    default: "sim"
+
+targets:
+  dev:
+    # Prefixa recursos com [dev <usuário>], pausa agendamentos e
+    # publica em /Workspace/Users/<você>/.bundle/...
+    mode: development
+    default: true
+    workspace:
+      host: https://adb-7405606917543050.10.azuredatabricks.net
+
+  prod:
+    mode: production
+    workspace:
+      host: https://adb-7405606917543050.10.azuredatabricks.net
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}
+    # Em produção, defina quem é dono/executor do Job (usuário ou service principal):
+    # run_as:
+    #   service_principal_name: <application-id>
+    # permissions:
+    #   - group_name: users
+    #     level: CAN_VIEW
